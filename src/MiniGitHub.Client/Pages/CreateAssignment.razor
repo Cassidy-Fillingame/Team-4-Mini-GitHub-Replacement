@@ -1,0 +1,38 @@
+@page "/create-assignment"
+@attribute [Authorize(Roles = "Instructor")]
+@inject MiniGitHubApiClient Api
+
+<PageTitle>Create assignment</PageTitle>
+<h1>Create assignment</h1>
+<label>Name<input value="@_name" @oninput="e => _name = e.Value?.ToString() ?? string.Empty" /></label>
+<label>Description<textarea value="@_description" @oninput="e => _description = e.Value?.ToString() ?? string.Empty"></textarea></label>
+<label>Due date (ISO 8601)<input value="@_dueDateText" @oninput="e => _dueDateText = e.Value?.ToString() ?? string.Empty" /></label>
+<FluentButton Appearance="ButtonAppearance.Primary" @onclick="CreateAsync">Create assignment</FluentButton>
+<p>@_message</p>
+
+@code {
+    private string _name = string.Empty;
+    private string _description = string.Empty;
+    private string _dueDateText = string.Empty;
+    private string _message = string.Empty;
+
+    private async Task CreateAsync()
+    {
+        if (DateTimeOffset.TryParse(_dueDateText, out var dueDate))
+        {
+            try
+            {
+                await Api.CreateAssignmentAsync(new CreateAssignmentRequest(_name, _description, dueDate));
+                _message = "Assignment created.";
+            }
+            catch (Exception exception)
+            {
+                _message = exception.Message;
+            }
+        }
+        else
+        {
+            _message = "Enter a valid due date.";
+        }
+    }
+}

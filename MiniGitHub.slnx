@@ -1,0 +1,15 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/MiniGitHub.Api/MiniGitHub.Api.csproj" />
+    <Project Path="src/MiniGitHub.AppHost/MiniGitHub.AppHost.csproj" />
+    <Project Path="src/MiniGitHub.Application/MiniGitHub.Application.csproj" />
+    <Project Path="src/MiniGitHub.Client/MiniGitHub.Client.csproj" />
+    <Project Path="src/MiniGitHub.Contracts/MiniGitHub.Contracts.csproj" />
+    <Project Path="src/MiniGitHub.Data/MiniGitHub.Data.csproj" />
+    <Project Path="src/MiniGitHub.Domain/MiniGitHub.Domain.csproj" />
+    <Project Path="src/MiniGitHub.ServiceDefaults/MiniGitHub.ServiceDefaults.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/MiniGitHub.Tests/MiniGitHub.Tests.csproj" />
+  </Folder>
+</Solution>

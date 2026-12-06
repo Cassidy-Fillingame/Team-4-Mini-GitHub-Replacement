@@ -1,0 +1,32 @@
+@api = https://localhost:5001
+
+### Register student
+POST {{api}}/api/users/register
+Content-Type: application/json
+
+{
+  "name": "Student One",
+  "email": "student@example.com",
+  "password": "Password123!",
+  "role": "Student"
+}
+
+### Register instructor
+POST {{api}}/api/users/register
+Content-Type: application/json
+
+{
+  "name": "Instructor One",
+  "email": "instructor@example.com",
+  "password": "Password123!",
+  "role": "Instructor"
+}
+
+### Login
+POST {{api}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "student@example.com",
+  "password": "Password123!"
+}
