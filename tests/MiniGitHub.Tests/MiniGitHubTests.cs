@@ -12,12 +12,27 @@ using MiniGitHub.Contracts;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
+using System.Text.Json;
 using Microsoft.IdentityModel.Tokens;
 
 namespace MiniGitHub.Tests;
 
 public sealed class RoleAndEntityTests
 {
+    [Theory]
+    [InlineData(UserRole.Student)]
+    [InlineData(UserRole.Instructor)]
+    public void Auth_response_round_trips_role_as_string(UserRole role)
+    {
+        var options = new JsonSerializerOptions(JsonSerializerDefaults.Web);
+        var json = JsonSerializer.Serialize(new AuthResponse("token", "user@example.com", role), options);
+
+        var response = JsonSerializer.Deserialize<AuthResponse>(json, options);
+
+        Assert.Contains($"\"role\":\"{role}\"", json);
+        Assert.Equal(role, response?.Role);
+    }
+
     [Theory]
     [InlineData(UserRole.Student)]
     [InlineData(UserRole.Instructor)]
@@ -61,6 +76,17 @@ public sealed class RoleAndEntityTests
         Assert.Equal("Updated", assignment.Name);
         Assert.Equal("Updated description", assignment.Description);
         Assert.False(assignment.IsActive);
+    }
+
+    [Fact]
+    public void Assignment_normalizes_due_date_to_utc()
+    {
+        var localDueDate = new DateTimeOffset(2026, 12, 6, 10, 0, 0, TimeSpan.FromHours(-5));
+
+        var assignment = new Assignment(Guid.NewGuid(), "Assignment", "Description", localDueDate);
+
+        Assert.Equal(TimeSpan.Zero, assignment.DueDate.Offset);
+        Assert.Equal(localDueDate.UtcDateTime, assignment.DueDate.UtcDateTime);
     }
 
     [Fact]

@@ -15,6 +15,12 @@ public sealed class MiniGitHubApiClient(HttpClient httpClient, IJSRuntime jsRunt
         await EnsureSuccessAsync(response);
     }
 
+    public async Task LogoutAsync()
+    {
+        httpClient.DefaultRequestHeaders.Authorization = null;
+        await authenticationStateProvider.LogoutAsync();
+    }
+
     public async Task<AuthResponse> LoginAsync(LoginRequest request, CancellationToken cancellationToken = default)
     {
         using var response = await httpClient.PostAsJsonAsync("/api/auth/login", request, cancellationToken);

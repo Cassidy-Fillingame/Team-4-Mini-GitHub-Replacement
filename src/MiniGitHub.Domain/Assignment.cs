@@ -23,7 +23,7 @@ public sealed class Assignment
 
         Name = name.Trim();
         Description = description.Trim();
-        DueDate = dueDate;
+        DueDate = dueDate.ToUniversalTime();
     }
 
     public void Deactivate()
