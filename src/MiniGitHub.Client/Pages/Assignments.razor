@@ -1,0 +1,99 @@
+@page "/assignments"
+@attribute [Authorize(Roles = "Student")]
+@inject MiniGitHubApiClient Api
+@inject JwtAuthenticationStateProvider Authentication
+
+<PageTitle>Available assignments</PageTitle>
+<h1>Available assignments</h1>
+@if (_assignments is null)
+{
+    <p>Loading assignments...</p>
+}
+else
+{
+    @foreach (var assignment in _assignments)
+    {
+        <FluentCard>
+            <h2>@assignment.Name</h2>
+            <p>@assignment.Description</p>
+            <p>Due: @assignment.DueDate.LocalDateTime.ToString("f")</p>
+            @if (_latest.TryGetValue(assignment.Id, out var latest))
+            {
+                <p>Latest submission: @latest.RepositoryUrl (@latest.Status)</p>
+                <p>Submitted: @latest.SubmittedAt.LocalDateTime.ToString("f")</p>
+                <p>Timeliness: @_timeliness.GetValueOrDefault(assignment.Id, "Loading")</p>
+            }
+            <label>Repository URL<input type="url" value="@_repositoryUrl" @oninput="e => _repositoryUrl = e.Value?.ToString() ?? string.Empty" /></label>
+            <FluentButton Appearance="ButtonAppearance.Primary" @onclick="() => AcceptAsync(assignment.Id)">Accept</FluentButton>
+            <FluentButton @onclick="() => SubmitAsync(assignment.Id)">Submit Repository</FluentButton>
+        </FluentCard>
+    }
+}
+<p>@_message</p>
+
+@code {
+    private IReadOnlyCollection<AssignmentResponse>? _assignments;
+    private string _repositoryUrl = string.Empty;
+    private string _message = string.Empty;
+    private readonly Dictionary<Guid, SubmissionResponse> _latest = new();
+    private readonly Dictionary<Guid, string> _timeliness = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _assignments = await Api.GetActiveAssignmentsAsync();
+            await Authentication.GetAuthenticationStateAsync();
+            if (Authentication.CurrentUserId is Guid studentId)
+            {
+                foreach (var assignment in _assignments)
+                {
+                    var latest = await Api.GetMostRecentSubmissionAsync(studentId, assignment.Id);
+                    if (latest is not null)
+                    {
+                        _latest[assignment.Id] = latest;
+                        var timeliness = await Api.GetTimelinessAsync(latest.Id);
+                        _timeliness[assignment.Id] = timeliness?.Status ?? "Unknown";
+                    }
+                }
+            }
+        }
+        catch (Exception exception)
+        {
+            _message = exception.Message;
+        }
+    }
+
+    private async Task AcceptAsync(Guid assignmentId)
+    {
+        if (Authentication.CurrentUserId is not Guid studentId)
+        {
+            _message = "Sign in again to continue.";
+            return;
+        }
+        await ExecuteAsync(() => Api.AcceptAsync(assignmentId, studentId));
+    }
+
+    private async Task SubmitAsync(Guid assignmentId)
+    {
+        if (Authentication.CurrentUserId is not Guid studentId)
+        {
+            _message = "Sign in again to continue.";
+            return;
+        }
+        await ExecuteAsync(() => Api.SubmitAsync(studentId, assignmentId, _repositoryUrl));
+    }
+
+    private async Task ExecuteAsync(Func<Task> operation)
+    {
+        try
+        {
+            await operation();
+            _message = "Operation completed successfully.";
+        }
+        catch (Exception exception)
+        {
+            _message = exception.Message;
+        }
+    }
+}

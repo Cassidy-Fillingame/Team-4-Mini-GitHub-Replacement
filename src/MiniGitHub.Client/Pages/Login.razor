@@ -1,0 +1,28 @@
+@page "/login"
+@inject MiniGitHubApiClient Api
+
+<PageTitle>Login</PageTitle>
+<h1>Login</h1>
+<label>Email<input type="email" value="@_email" @oninput="e => _email = e.Value?.ToString() ?? string.Empty" /></label>
+<label>Password<input type="password" value="@_password" @oninput="e => _password = e.Value?.ToString() ?? string.Empty" /></label>
+<FluentButton Appearance="ButtonAppearance.Primary" @onclick="LoginAsync">Login</FluentButton>
+<p>@_message</p>
+
+@code {
+    private string _email = string.Empty;
+    private string _password = string.Empty;
+    private string _message = string.Empty;
+
+    private async Task LoginAsync()
+    {
+        try
+        {
+            var auth = await Api.LoginAsync(new LoginRequest(_email, _password));
+            _message = $"Logged in as {auth.Role}.";
+        }
+        catch (Exception exception)
+        {
+            _message = exception.Message;
+        }
+    }
+}

@@ -1,0 +1,33 @@
+flowchart TB
+S
+    Client["Client<br/>Blazor Web App"]
+
+    API["Web API<br/>ASP.NET Core"]
+
+    DB["Database<br/>PostgreSQL"]
+
+    Worker["Background Worker<br/>Assignment Processing"]
+
+    External["External Services<br/>(Optional)"]
+
+    Client -->|"HTTP/HTTPS Requests"| API
+
+    API -->|"Read / Write Data"| DB
+
+    API -->|"Queue Processing"| Worker
+
+    Worker -->|"Update Records"| DB
+
+    API -.->|"External API Calls"| External
+
+    classDef client fill:#D6EAF8,stroke:#2E86C1,stroke-width:2px;
+    classDef api fill:#D5F5E3,stroke:#27AE60,stroke-width:2px;
+    classDef db fill:#FCF3CF,stroke:#D4AC0D,stroke-width:2px;
+    classDef worker fill:#FADBD8,stroke:#C0392B,stroke-width:2px;
+    classDef external fill:#E8DAEF,stroke:#8E44AD,stroke-width:2px;
+
+    class Client client;
+    class API api;
+    class DB db;
+    class Worker worker;
+    class External external;

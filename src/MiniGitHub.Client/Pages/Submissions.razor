@@ -1,0 +1,81 @@
+@page "/submissions"
+@attribute [Authorize(Roles = "Instructor")]
+@inject MiniGitHubApiClient Api
+
+<PageTitle>Assignment submissions</PageTitle>
+<h1>Assignment submissions</h1>
+<label>Assignment ID (GUID)<input value="@_assignmentIdText" @oninput="e => _assignmentIdText = e.Value?.ToString() ?? string.Empty" /></label>
+<FluentButton @onclick="LoadAsync">Load submissions</FluentButton>
+
+@if (_submissions is not null)
+{
+    @foreach (var submission in _submissions)
+    {
+        <FluentCard>
+            <h2>@submission.StudentName</h2>
+            <p>@submission.RepositoryUrl</p>
+            <p>Submitted: @submission.SubmittedAt.LocalDateTime.ToString("f")</p>
+            <p>Status: @submission.Status</p>
+            <FluentButton Appearance="ButtonAppearance.Primary" @onclick="() => ReviewAsync(submission.Id)">Mark Reviewed</FluentButton>
+            <FluentButton @onclick="() => LoadHistoryAsync(submission.Id)">View History</FluentButton>
+        </FluentCard>
+    }
+}
+@if (_history is not null)
+{
+    <h2>Submission history</h2>
+    @foreach (var eventItem in _history)
+    {
+        <p>@eventItem.EventType - @eventItem.OccurredAt.LocalDateTime.ToString("f")</p>
+    }
+}
+<p>@_message</p>
+
+@code {
+    private string _assignmentIdText = string.Empty;
+    private IReadOnlyCollection<SubmissionResponse>? _submissions;
+    private IReadOnlyCollection<SubmissionEventResponse>? _history;
+    private string _message = string.Empty;
+
+    private async Task LoadAsync()
+    {
+        if (!Guid.TryParse(_assignmentIdText, out var assignmentId))
+        {
+            _message = "Enter a valid Assignment ID.";
+            return;
+        }
+        try
+        {
+            _submissions = await Api.GetSubmissionsAsync(assignmentId);
+        }
+        catch (Exception exception)
+        {
+            _message = exception.Message;
+        }
+    }
+
+    private async Task ReviewAsync(Guid submissionId)
+    {
+        try
+        {
+            await Api.ReviewAsync(submissionId);
+            await LoadAsync();
+        }
+        catch (Exception exception)
+        {
+            _message = exception.Message;
+        }
+    }
+
+    private async Task LoadHistoryAsync(Guid submissionId)
+    {
+        try
+        {
+            _history = await Api.GetHistoryAsync(submissionId);
+        }
+        catch (Exception exception)
+        {
+            _message = exception.Message;
+        }
+    }
+}

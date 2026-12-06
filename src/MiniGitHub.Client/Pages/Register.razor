@@ -1,0 +1,50 @@
+@page "/register"
+@inject MiniGitHubApiClient Api
+
+<PageTitle>Register</PageTitle>
+<h1>Register</h1>
+<EditForm Model="_request" OnValidSubmit="RegisterAsync">
+    <DataAnnotationsValidator />
+    <label>Name<input value="@_request.Name" @oninput="e => _request.Name = e.Value?.ToString() ?? string.Empty" /></label>
+    <label>Email<input type="email" value="@_request.Email" @oninput="e => _request.Email = e.Value?.ToString() ?? string.Empty" /></label>
+    <label>Password<input type="password" value="@_request.Password" @oninput="e => _request.Password = e.Value?.ToString() ?? string.Empty" /></label>
+    <label>Role
+        <select value="@_request.Role" @onchange="OnRoleChanged">
+            <option value="@UserRole.Student">Student</option>
+            <option value="@UserRole.Instructor">Instructor</option>
+        </select>
+    </label>
+    <FluentButton Appearance="ButtonAppearance.Primary" Type="ButtonType.Submit">Register</FluentButton>
+</EditForm>
+<p>@_message</p>
+
+@code {
+    private RegisterModel _request = new();
+    private string _message = string.Empty;
+
+    private void OnRoleChanged(ChangeEventArgs eventArgs)
+    {
+        _request.Role = Enum.Parse<UserRole>(eventArgs.Value?.ToString() ?? nameof(UserRole.Student));
+    }
+
+    private async Task RegisterAsync()
+    {
+        try
+        {
+            await Api.RegisterAsync(new RegisterUserRequest(_request.Name, _request.Email, _request.Password, _request.Role));
+            _message = "Registration successful.";
+        }
+        catch (Exception exception)
+        {
+            _message = exception.Message;
+        }
+    }
+
+    private sealed class RegisterModel
+    {
+        public string Name { get; set; } = string.Empty;
+        public string Email { get; set; } = string.Empty;
+        public string Password { get; set; } = string.Empty;
+        public UserRole Role { get; set; } = UserRole.Student;
+    }
+}
